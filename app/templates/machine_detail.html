@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ machine.name }} — Fit & Fine Ladies Gym{% endblock %}
+{% block content %}
+<div class="detail-header">
+  <a href="/" class="detail-back">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+    </svg>
+    All machines
+  </a>
+  <h1>{{ machine.name }}</h1>
+  {% if machine.zone %}
+  <div class="detail-zone">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z" />
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+    {{ machine.zone }}
+  </div>
+  {% endif %}
+</div>
+
+<div class="section-label">
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+  </svg>
+  <span>Exercises</span>
+  <span class="count">{{ machine.exercises|length }} exercise{{ 's' if machine.exercises|length != 1 else '' }}</span>
+</div>
+
+<div class="exercise-list">
+  {% for ex in machine.exercises %}
+  <div class="exercise-card">
+    <div class="exercise-media">
+      {% if 'youtube.com' in ex.video_url or 'youtu.be' in ex.video_url %}
+        {% set video_id = ex.video_url.split('v=')[-1].split('&')[0] if 'v=' in ex.video_url else ex.video_url.split('/')[-1].split('?')[0] %}
+        <div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/{{ video_id }}?rel=0&modestbranding=1" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+      {% elif 'vimeo.com' in ex.video_url %}
+        {% set video_id = ex.video_url.split('/')[-1] %}
+        <div class="video-wrapper">
+          <iframe src="https://player.vimeo.com/video/{{ video_id }}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      {% elif ex.video_url %}
+        <video src="{{ ex.video_url }}" controls preload="metadata"></video>
+      {% elif ex.photo_url %}
+        <img src="{{ ex.photo_url }}" alt="{{ ex.name }}">
+      {% endif %}
+    </div>
+    
+    <div class="exercise-content">
+      <h2 class="exercise-title">{{ ex.name }}</h2>
+      
+      <div class="exercise-badges">
+        {% if ex.muscle_group %}
+        <span class="badge badge-muscle">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          {{ ex.muscle_group }}
+        </span>
+        {% endif %}
+        {% if ex.sets_reps %}
+        <span class="badge badge-sets">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          {{ ex.sets_reps }}
+        </span>
+        {% endif %}
+        {% if ex.difficulty %}
+        <span class="badge badge-difficulty {{ ex.difficulty|lower }}">
+          {{ ex.difficulty }}
+        </span>
+        {% endif %}
+      </div>
+
+      <div class="exercise-description">
+        {{ ex.description }}
+      </div>
+
+      {% if ex.safety_notes %}
+      <div class="safety-notes">
+        <div class="safety-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <p>{{ ex.safety_notes }}</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
